@@ -10,7 +10,7 @@ export default function HomeScreen() {
         <Text style={styles.title}>Task App</Text>
         <Pressable
           style={styles.button}
-          onPress={() => router.push('/notes')}
+          onPress={() => router.push('/task/tasks')}
         >
           <Text style={styles.buttonText}>Go to Tasks</Text>
         </Pressable>

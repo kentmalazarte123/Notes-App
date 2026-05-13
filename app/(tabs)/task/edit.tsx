@@ -1,19 +1,19 @@
-import { useNotes } from '@/contexts/notes-context';
+import { updateTask } from '@/lib/database';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useState } from 'react';
 import {
-    Alert,
-    Pressable,
-    ScrollView,
-    StyleSheet,
-    Text,
-    TextInput,
-    View
+  Alert,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  Text,
+  TextInput,
+  View
 } from 'react-native';
 
 const STATUSES: Array<'pending' | 'ongoing' | 'finished'> = ['pending', 'ongoing', 'finished'];
 
-export default function EditNoteScreen() {
+export default function EditTaskScreen() {
   const router = useRouter();
   const params = useLocalSearchParams<{
     id: string;
@@ -22,14 +22,13 @@ export default function EditNoteScreen() {
     category: string;
     status: string;
   }>();
-  const { updateNote } = useNotes();
 
   const [title, setTitle] = useState(params.title || '');
   const [description, setDescription] = useState(params.description || '');
   const [category, setCategory] = useState(params.category || '');
   const [status, setStatus] = useState<'pending' | 'ongoing' | 'finished'>((params.status as any) || 'pending');
 
-  const handleUpdateNote = () => {
+  const handleUpdateTask = () => {
     try {
       if (!title.trim()) {
         throw new Error('Title is required');
@@ -39,14 +38,15 @@ export default function EditNoteScreen() {
         throw new Error('Description is required');
       }
 
-      updateNote(params.id, {
-        title: title.trim(),
-        description: description.trim(),
-        category,
-        status,
-      });
+      updateTask(
+        parseInt(params.id),
+        title.trim(),
+        description.trim(),
+        category.trim(),
+        status
+      );
       Alert.alert("Success", "Task updated.");
-      router.replace("/notes");
+      router.replace("/task/tasks");
     } catch (error) {
       Alert.alert(
         "Error",
@@ -91,11 +91,11 @@ export default function EditNoteScreen() {
           <Text style={styles.label}>Category</Text>
           <TextInput
             style={styles.input}
-            placeholder="e.g. Work, Personal..."
+            placeholder="Enter category..."
             placeholderTextColor="#888"
             value={category}
             onChangeText={setCategory}
-            maxLength={30}
+            maxLength={50}
           />
         </View>
 
@@ -134,7 +134,7 @@ export default function EditNoteScreen() {
         </Pressable>
         <Pressable
           style={[styles.btn, styles.btnPrimary]}
-          onPress={handleUpdateNote}
+          onPress={handleUpdateTask}
         >
           <Text style={styles.btnText}>Save</Text>
         </Pressable>
@@ -173,7 +173,7 @@ const styles = StyleSheet.create({
     marginBottom: 8,
   },
   input: {
-    backgroundColor: '#2A2A2A',
+    backgroundColor: '#ffffff',
     borderWidth: 1,
     borderColor: '#444',
     borderRadius: 10,
@@ -181,7 +181,7 @@ const styles = StyleSheet.create({
     paddingVertical: 12,
     fontSize: 14,
     fontWeight: '400',
-    color: '#E8E8E8',
+    color: '#000000',
   },
   textArea: {
     minHeight: 100,
@@ -201,16 +201,15 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   statusBtnActive: {
-    backgroundColor: '#7C3AED',
-    borderColor: '#7C3AED',
+    backgroundColor: '#ffffff',
   },
   statusBtnText: {
     fontSize: 13,
     fontWeight: '500',
-    color: '#B0B0B0',
+    color: '#ffffff',
   },
   statusBtnTextActive: {
-    color: '#FFF',
+    color: '#000000',
   },
   footer: {
     flexDirection: 'row',
@@ -223,11 +222,11 @@ const styles = StyleSheet.create({
   btn: {
     flex: 1,
     paddingVertical: 12,
-    borderRadius: 0,
+    borderRadius: 50,
     alignItems: 'center',
   },
   btnPrimary: {
-    backgroundColor: '#7C3AED',
+    backgroundColor: '#ffffff',
   },
   btnSecondary: {
     backgroundColor: '#2A2A2A',
@@ -237,7 +236,7 @@ const styles = StyleSheet.create({
   btnText: {
     fontSize: 14,
     fontWeight: '600',
-    color: '#FFF',
+    color: '#000000',
   },
   btnSecondaryText: {
     fontSize: 14,

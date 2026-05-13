@@ -1,28 +1,27 @@
-import { useNotes } from '@/contexts/notes-context';
+import { addTask } from '@/lib/database';
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
 import {
-    Alert,
-    Pressable,
-    ScrollView,
-    StyleSheet,
-    Text,
-    TextInput,
-    View,
+  Alert,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  Text,
+  TextInput,
+  View,
 } from 'react-native';
 
 const STATUSES: Array<'pending' | 'ongoing' | 'finished'> = ['pending', 'ongoing', 'finished'];
 
-export default function AddNoteScreen() {
+export default function AddTaskScreen() {
   const router = useRouter();
-  const { addNote } = useNotes();
 
   const [title, setTitle] = useState('');
   const [description, setDescription] = useState('');
   const [category, setCategory] = useState('');
   const [status, setStatus] = useState<'pending' | 'ongoing' | 'finished'>('pending');
 
-  const handleAddNote = () => {
+  const handleAddTask = () => {
     try {
       if (!title.trim()) {
         throw new Error('Title needed');
@@ -32,9 +31,9 @@ export default function AddNoteScreen() {
         throw new Error('Description needed');
       }
 
-      addNote(title, description, category, status);
+      addTask(title, description, category, status);
       Alert.alert("Done", "Task added!");
-      router.replace("/notes");
+      router.replace("/task/tasks");
     } catch (error) {
       Alert.alert(
         "Oops",
@@ -79,11 +78,11 @@ export default function AddNoteScreen() {
           <Text style={styles.sectionLabel}>Category</Text>
           <TextInput
             style={styles.input}
-            placeholder="e.g. Work, Personal..."
+            placeholder="Enter category..."
             placeholderTextColor="#888"
             value={category}
             onChangeText={setCategory}
-            maxLength={25}
+            maxLength={50}
           />
         </View>
 
@@ -120,7 +119,7 @@ export default function AddNoteScreen() {
         </Pressable>
         <Pressable
           style={[styles.btn, styles.btnPrimary]}
-          onPress={handleAddNote}
+          onPress={handleAddTask}
         >
           <Text style={styles.btnPrimaryText}>Create</Text>
         </Pressable>
@@ -188,17 +187,16 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   statusOptionActive: {
-    backgroundColor: '#7C3AED',
-    borderColor: '#7C3AED',
+    backgroundColor: '#ffffff',
     borderRadius: 50,
   },
   statusOptionText: {
     fontSize: 13,
     fontWeight: '500',
-    color: '#B0B0B0',
+    color: '#ffffff',
   },
   statusOptionTextActive: {
-    color: '#FFF',
+    color: '#000000',
   },
   footer: {
     flexDirection: 'row',
@@ -214,7 +212,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   btnPrimary: {
-    backgroundColor: '#7C3AED',
+    backgroundColor: '#ffffff',
   },
   btnSecond: {
     backgroundColor: '#2A2A2A',
@@ -222,7 +220,7 @@ const styles = StyleSheet.create({
     borderColor: '#444',
   },
   btnPrimaryText: {
-    color: '#FFF',
+    color: '#000000',
     fontSize: 14,
     fontWeight: '600',
   },
